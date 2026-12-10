@@ -22,8 +22,9 @@
 .cardactions .step{width:30px;min-height:44px;padding:0;font-size:1.15rem}
 .cardactions .quantity{font-size:.68rem;white-space:nowrap}
 @media(max-width:375px){main{padding-inline:9px}#cards,#selectedCards{gap:7px}.cardrow{padding:6px}.cardactions .step{width:27px}.cardactions .price{font-size:.82rem}}
+.valuation summary{cursor:pointer;font-weight:650;min-height:28px;padding:5px 0}.valuation-body{border-top:1px solid var(--line);margin-top:10px;padding-top:12px;display:grid;gap:8px}.valuation-body .flex{font-size:.9rem}
 </style></head><body><main><header><h1>Card Show Companion</h1><small>Inventory · Negotiate · Record</small><p id="storageWarning" class="warn" hidden>Local storage unavailable. Changes may be lost on reload.</p><p id="offlineWarning" class="warn" hidden>Offline cache unavailable.</p><p id="error" class="warn" hidden></p></header>
-<section id="inventoryView"><div class="flex"><input id="search" placeholder="Search name, set, printing…" aria-label="Search inventory"><select id="sort" aria-label="Sort inventory" style="max-width:116px"><option value="price">Price ↓</option><option value="name">Name A–Z</option></select></div><div class="filters" id="filters"><button data-game="all" aria-pressed="true">All</button><button data-game="Pokemon">Pokémon</button><button data-game="Magic">MTG</button></div><div id="cards"></div><details class="tools"><summary>Inventory tools</summary><label class="field"><span>Append TCGplayer CSV</span><input id="import" type="file" accept=".csv,text/csv"></label><button class="secondary" id="reset">Reset to bundled inventory</button></details></section>
+<section id="inventoryView"><details id="inventoryValuation" class="panel valuation"><summary>Inventory valuation</summary><div class="valuation-body"><small>Remaining inventory market value</small><div id="inventoryValue" class="big green"></div><div class="flex"><span>Pokémon</span><strong id="pokemonValue"></strong></div><div class="flex"><span>MTG</span><strong id="magicValue"></strong></div><small id="valuationMissing" hidden></small></div></details><div class="flex"><input id="search" placeholder="Search name, set, printing…" aria-label="Search inventory"><select id="sort" aria-label="Sort inventory" style="max-width:116px"><option value="price">Price ↓</option><option value="name">Name A–Z</option></select></div><div class="filters" id="filters"><button data-game="all" aria-pressed="true">All</button><button data-game="Pokemon">Pokémon</button><button data-game="Magic">MTG</button></div><div id="cards"></div><details class="tools"><summary>Inventory tools</summary><label class="field"><span>Append TCGplayer CSV</span><input id="import" type="file" accept=".csv,text/csv"></label><button class="secondary" id="reset">Reset to bundled inventory</button></details></section>
 <section id="offerView" hidden><div class="panel"><small>Selected market value</small><div id="selValue" class="big"></div><small id="selCount"></small><div class="flex" style="margin-top:16px"><label for="rate">Expected payout</label><strong id="rateLabel"></strong></div><input id="rate" type="range" min="0" max="100" step="1" value="75"><small>Target offer</small><div id="expected" class="big green"></div><label class="field"><span>Vendor's actual offer (USD)</span><input id="offerAmount" inputmode="decimal" type="text" placeholder="0.00"></label><strong id="effective" class="green" aria-live="polite"></strong><small id="difference"></small><div class="flex split"><label class="field"><span>Transaction type</span><select id="kind"><option value="cash">Cash</option><option value="trade">Trade value</option></select></label><label class="field"><span>Vendor (optional)</span><input id="vendor" placeholder="Table / name"></label></div><button id="complete" class="full">Complete transaction</button></div><div class="flex"><h2>Selected cards</h2><button class="secondary" id="clear">Clear</button></div><div id="selectedCards"></div></section>
 <section id="historyView" hidden><div class="flex split"><div class="panel"><small>Cash received</small><div class="big green" id="cashTotal"></div></div><div class="panel"><small>Trade value</small><div class="big" id="tradeTotal"></div></div></div><h2>Transactions</h2><div id="historyCards"></div></section>
 </main><nav aria-label="Main navigation"><div class="navinner"><button id="nav-inventory">Inventory</button><button id="nav-offer">Offer <span id="navCount" class="badge">0</span><strong id="navValue">$0.00</strong></button><button id="nav-history">History</button></div></nav><script>
@@ -55,10 +56,11 @@ function aggregate(cards,quantity){return cards.reduce((a,c)=>({count:a.count+qu
 function updateQty(card,n){const next=Math.max(0,Math.min(card.qty,n));if(next)state.selected[card.id]=next;else delete state.selected[card.id];persist();render()}
 function parseAmount(s){if(!/^\d+(?:\.\d{0,2})?$/.test(s.trim()))return null;const c=Math.round(Number(s)*100);return Number.isSafeInteger(c)&&c>=0?c:null}
 function editPrice(c){const val=prompt("Market price per card (USD). Leave blank for unknown.",c.price===null?"":(c.price/100).toFixed(2));if(val===null)return;const p=val.trim()===""?null:parseAmount(val);if(p===null&&val.trim()!==""){alert("Enter a valid nonnegative amount with at most two decimals.");return}c.price=p;persist();render()}
-function show(v){view=v;render();window.scrollTo(0,0)}
+function show(v){view=v;if(v!=="inventory")$("inventoryValuation").open=false;render();window.scrollTo(0,0)}
+function renderValuation(cards){const all=aggregate(cards,c=>c.qty),pk=aggregate(cards.filter(c=>c.game==="Pokemon"),c=>c.qty),mtg=aggregate(cards.filter(c=>c.game==="Magic"),c=>c.qty);$("inventoryValue").textContent=money(all.value);$("pokemonValue").textContent=money(pk.value);$("magicValue").textContent=money(mtg.value);$("valuationMissing").hidden=!all.unpriced;$("valuationMissing").textContent=all.unpriced+" unpriced cards excluded";}
 function cardRow(c){
   const n=state.selected[c.id]||0;
-  const details=[c.set||"Set unconfirmed",c.number?"#"+c.number:"",c.printing&&c.printing!=="Normal"?c.printing:""].filter(Boolean).join(" · ");
+  const details=[c.set||"Set unconfirmed",c.number?"#"+c.number+(c.game==="Magic"&&/provisional|inferred|likely|verify|assumed|price match/i.test(c.notes||"")?" · verify":""):(c.game==="Magic"?"# unconfirmed":""),c.printing&&c.printing!=="Normal"?c.printing:""].filter(Boolean).join(" · ");
   const condition=({"Near Mint":"NM","Lightly Played":"LP","Moderately Played":"MP","Heavily Played":"HP","Damaged":"DMG"})[c.condition]||c.condition||"—";
   const qty=h("div",{class:"qty"},h("button",{class:"secondary step",disabled:n===0,onclick:()=>updateQty(c,n-1),"aria-label":"Remove one "+c.name},"−"),h("span",{class:"quantity"},n+"/"+c.qty),h("button",{class:"step",disabled:n>=c.qty,onclick:()=>updateQty(c,n+1),"aria-label":"Select one "+c.name},"+"));
   const placeholder=()=>h("div",{class:"gameicon"}, "Artwork unavailable");
@@ -80,6 +82,7 @@ function renderOffer(){
 }
 function render(){
   const available=state.cards.filter(c=>c.qty>0),sel=aggregate(selected(),c=>c.count);
+  renderValuation(available);
   $("navCount").textContent=sel.count;$("navValue").textContent=money(sel.value);
   for(const v of ["inventory","offer","history"]){$(v+"View").hidden=view!==v;$("nav-"+v).setAttribute("aria-current",view===v?"page":"false")}
   $("filters").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.game===game?"true":"false"));
@@ -119,7 +122,7 @@ $("clear").addEventListener("click",()=>{if(confirm("Clear selected cards and of
 $("reset").addEventListener("click",reset);
 $("import").addEventListener("change",async e=>{if(!ready||busy){e.target.value="";return}busy=true;try{const file=e.target.files[0];if(!file)return;const cards=fromCSV(await file.text());if(cards.length&&confirm("Append "+cards.length+" inventory entries? Existing cards will not be replaced; avoid importing duplicates.")){state.cards.push(...cards);persist();render();loadArtwork()}}catch(err){alert(err.message)}finally{busy=false;e.target.value="";render()}});
 
-const SET_CODES={"Time Spiral":"tsp","The Lost Caverns of Ixalan":"lci","Murders at Karlov Manor":"mkm","The List":"plst","Time Spiral Remastered":"tsr","Avacyn Restored":"avr","Secret Lair Drop":"sld","Wilds of Eldraine":"woe","Bloomburrow":"blb","Final Fantasy":"fin","Future Sight":"fut","Commander Legends: Battle for Baldur's Gate":"clb","The Lord of the Rings: Tales of Middle-earth":"ltr","Magic 2012":"m12","Mirrodin":"mrd","Adventures in the Forgotten Realms":"afr","Kaldheim Promos":"pkhm","Duskmourn: House of Horror Commander":"dsc"};
+const SET_CODES={"Modern Horizons":"mh1","Journey into Nyx":"jou","Eldritch Moon":"emn","Magic 2010":"m10","Kaladesh":"kld","Theros":"ths","Shadows over Innistrad":"soi","Time Spiral":"tsp","The Lost Caverns of Ixalan":"lci","Murders at Karlov Manor":"mkm","The List":"plst","Time Spiral Remastered":"tsr","Avacyn Restored":"avr","Secret Lair Drop":"sld","Wilds of Eldraine":"woe","Bloomburrow":"blb","Final Fantasy":"fin","Future Sight":"fut","Commander Legends: Battle for Baldur's Gate":"clb","The Lord of the Rings: Tales of Middle-earth":"ltr","Magic 2012":"m12","Mirrodin":"mrd","Adventures in the Forgotten Realms":"afr","Kaldheim Promos":"pkhm","Duskmourn: House of Horror Commander":"dsc"};
 const ART_NUMBER={"Containment Priest":"292","Roaming Throne":"258"};
 function artIdentifier(c){
   const set=SET_CODES[c.set],number=c.number||ART_NUMBER[c.name];
@@ -160,8 +163,23 @@ async function loadArtwork(){
     persist();render();
   }catch(e){persist();render();console.warn(e.message)}finally{artworkBusy=false}
 }
+const MTG_NUMBER_PATCH={"Gemstone Caverns":["Time Spiral","274",false],"Roaming Throne":["The Lost Caverns of Ixalan","258",false],"Containment Priest":["Time Spiral Remastered","292",false],"Exquisite Blood":["Avacyn Restored","102",false],"Agatha's Soul Cauldron":["Wilds of Eldraine","242",true],"The First Sliver":["Modern Horizons","200",true],"Lumra, Bellow of the Woods":["Bloomburrow","183",true],"Dictate of Erebos":["Journey into Nyx","65",true],"Sigarda's Aid":["Eldritch Moon","41",true],"Karlach, Fury of Avernus":["Commander Legends: Battle for Baldur's Gate","186",true],"Lurking Predators":["Magic 2010","190",true],"Inventors' Fair":["Kaladesh","247",true],"Ancient Bronze Dragon":["Commander Legends: Battle for Baldur's Gate","214",true],"Ponder":["Magic 2012","73",false],"Wrathful Red Dragon":["Commander Legends: Battle for Baldur's Gate","207",true],"Circle of Dreams Druid":["Adventures in the Forgotten Realms","176",true],"Thoughtseize":["Theros","107",true],"Relentless Dead":["Shadows over Innistrad","131",true]};
+function migrateMtgNumbers(){
+  if(state.mtgNumbersMigrated)return;
+  for(const c of state.cards){
+    if(c.game!=="Magic"||c.number)continue;
+    const entry=MTG_NUMBER_PATCH[c.name];
+    if(!entry||(c.set&&c.set!==entry[0]))continue;
+    const [set,number,provisional]=entry;
+    c.set=set;c.number=number;
+    if(provisional&&!/provisional/i.test(c.notes||""))c.notes="Provisional printing; "+(c.notes||"");
+    c.photo="";c.artApproximate=false;
+  }
+  state.mtgNumbersMigrated=true;
+}
 function migrateInventory(){
-  if(state.psyduckStampedMigrated)return;
+  migrateMtgNumbers();
+  if(state.psyduckStampedMigrated){persist();return;}
   for(const c of state.cards){
     if(c.game==="Pokemon"&&c.name==="Psyduck (Delta Species)"&&c.number==="81/110"&&c.set==="EX Holon Phantoms"){
       if(c.printing==="Holofoil"||c.printing==="Reverse Holofoil"){
