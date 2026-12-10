@@ -117,7 +117,7 @@ $("vendor").addEventListener("input",e=>{state.vendor=e.target.value;persist()})
 $("complete").addEventListener("click",complete);
 $("clear").addEventListener("click",()=>{if(confirm("Clear selected cards and offer?")){state.selected={};state.offer="";persist();render()}});
 $("reset").addEventListener("click",reset);
-$("import").addEventListener("change",async e=>{if(!ready||busy){e.target.value="";return}busy=true;try{const file=e.target.files[0];if(!file)return;const cards=fromCSV(await file.text());if(cards.length&&confirm("Append "+cards.length+" inventory entries? Existing cards will not be replaced; avoid importing duplicates.")){state.cards.push(...cards);migrateInventory();render();loadArtwork()}}catch(err){alert(err.message)}finally{busy=false;e.target.value="";render()}});
+$("import").addEventListener("change",async e=>{if(!ready||busy){e.target.value="";return}busy=true;try{const file=e.target.files[0];if(!file)return;const cards=fromCSV(await file.text());if(cards.length&&confirm("Append "+cards.length+" inventory entries? Existing cards will not be replaced; avoid importing duplicates.")){state.cards.push(...cards);persist();render();loadArtwork()}}catch(err){alert(err.message)}finally{busy=false;e.target.value="";render()}});
 
 const SET_CODES={"Time Spiral":"tsp","The Lost Caverns of Ixalan":"lci","Murders at Karlov Manor":"mkm","The List":"plst","Time Spiral Remastered":"tsr","Avacyn Restored":"avr","Secret Lair Drop":"sld","Wilds of Eldraine":"woe","Bloomburrow":"blb","Final Fantasy":"fin","Future Sight":"fut","Commander Legends: Battle for Baldur's Gate":"clb","The Lord of the Rings: Tales of Middle-earth":"ltr","Magic 2012":"m12","Mirrodin":"mrd","Adventures in the Forgotten Realms":"afr","Kaldheim Promos":"pkhm","Duskmourn: House of Horror Commander":"dsc"};
 const ART_NUMBER={"Containment Priest":"292","Roaming Throne":"258"};
@@ -161,11 +161,12 @@ async function loadArtwork(){
   }catch(e){persist();render();console.warn(e.message)}finally{artworkBusy=false}
 }
 function migrateInventory(){
+  if(state.psyduckFinishMigrated)return;
   // Correct only the affected printing; never overwrite an edited price or quantity.
   for(const c of state.cards){
     if(c.game==="Pokemon"&&c.name==="Psyduck (Delta Species)"&&c.number==="81/110"&&c.set==="EX Holon Phantoms"&&c.printing==="Reverse Holofoil")c.printing="Holofoil";
   }
-  persist();
+  state.psyduckFinishMigrated=true;persist();
 }
 async function init(){try{const raw=localStorage.getItem(storeKey);if(raw){const saved=JSON.parse(raw);if(saved.version!==1||!Array.isArray(saved.cards)||!Array.isArray(saved.history))throw Error("Invalid saved data");state=saved}else{state.cards=await seed();persist()}ready=true;migrateInventory()}catch(e){$("error").textContent=e.message+" — reload to retry, or use Reset to restore bundled inventory.";$("error").hidden=false}render();if(ready)loadArtwork()}
 init();
