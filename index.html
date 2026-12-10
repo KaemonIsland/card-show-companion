@@ -23,11 +23,16 @@
 .cardactions .quantity{font-size:.68rem;white-space:nowrap}
 @media(max-width:375px){main{padding-inline:9px}#cards,#selectedCards{gap:7px}.cardrow{padding:6px}.cardactions .step{width:27px}.cardactions .price{font-size:.82rem}}
 .valuation summary{cursor:pointer;font-weight:650;min-height:28px;padding:5px 0}.valuation-body{border-top:1px solid var(--line);margin-top:10px;padding-top:12px;display:grid;gap:8px}.valuation-body .flex{font-size:.9rem}
+
+.condition.edit-condition{background:#29374a;color:var(--text);padding:3px 6px;min-height:30px;font-size:.72rem;border-radius:5px}
+.price-estimate{font-size:.65rem;color:#f4cd91}
+dialog{width:min(440px,calc(100% - 28px));max-height:calc(100% - 28px);overflow:auto;background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;padding:18px}
+dialog::backdrop{background:#000b}dialog h2{margin:0 0 8px}dialog a{color:var(--accent)}.edit-actions{display:flex;gap:8px;margin-top:14px}.edit-actions button{flex:1}
 </style></head><body><main><header><h1>Card Show Companion</h1><small>Inventory · Negotiate · Record</small><p id="storageWarning" class="warn" hidden>Local storage unavailable. Changes may be lost on reload.</p><p id="offlineWarning" class="warn" hidden>Offline cache unavailable.</p><p id="error" class="warn" hidden></p></header>
 <section id="inventoryView"><details id="inventoryValuation" class="panel valuation"><summary>Inventory valuation</summary><div class="valuation-body"><small>Remaining inventory market value</small><div id="inventoryValue" class="big green"></div><div class="flex"><span>Pokémon</span><strong id="pokemonValue"></strong></div><div class="flex"><span>MTG</span><strong id="magicValue"></strong></div><small id="valuationMissing" hidden></small></div></details><div class="flex"><input id="search" placeholder="Search name, set, printing…" aria-label="Search inventory"><select id="sort" aria-label="Sort inventory" style="max-width:116px"><option value="price">Price ↓</option><option value="name">Name A–Z</option></select></div><div class="filters" id="filters"><button data-game="all" aria-pressed="true">All</button><button data-game="Pokemon">Pokémon</button><button data-game="Magic">MTG</button></div><div id="cards"></div><details class="tools"><summary>Inventory tools</summary><label class="field"><span>Append TCGplayer CSV</span><input id="import" type="file" accept=".csv,text/csv"></label><button class="secondary" id="reset">Reset to bundled inventory</button></details></section>
 <section id="offerView" hidden><div class="panel"><small>Selected market value</small><div id="selValue" class="big"></div><small id="selCount"></small><div class="flex" style="margin-top:16px"><label for="rate">Expected payout</label><strong id="rateLabel"></strong></div><input id="rate" type="range" min="0" max="100" step="1" value="75"><small>Target offer</small><div id="expected" class="big green"></div><label class="field"><span>Vendor's actual offer (USD)</span><input id="offerAmount" inputmode="decimal" type="text" placeholder="0.00"></label><strong id="effective" class="green" aria-live="polite"></strong><small id="difference"></small><div class="flex split"><label class="field"><span>Transaction type</span><select id="kind"><option value="cash">Cash</option><option value="trade">Trade value</option></select></label><label class="field"><span>Vendor (optional)</span><input id="vendor" placeholder="Table / name"></label></div><button id="complete" class="full">Complete transaction</button></div><div class="flex"><h2>Selected cards</h2><button class="secondary" id="clear">Clear</button></div><div id="selectedCards"></div></section>
 <section id="historyView" hidden><div class="flex split"><div class="panel"><small>Cash received</small><div class="big green" id="cashTotal"></div></div><div class="panel"><small>Trade value</small><div class="big" id="tradeTotal"></div></div></div><h2>Transactions</h2><div id="historyCards"></div></section>
-</main><nav aria-label="Main navigation"><div class="navinner"><button id="nav-inventory">Inventory</button><button id="nav-offer">Offer <span id="navCount" class="badge">0</span><strong id="navValue">$0.00</strong></button><button id="nav-history">History</button></div></nav><script>
+</main><dialog id="cardEditor" aria-labelledby="editTitle"><form id="editForm"><h2 id="editTitle">Edit card</h2><small id="editDetails"></small><label class="field"><span>Condition</span><select id="editCondition"><option value="Near Mint">Near Mint (NM)</option><option value="Lightly Played">Lightly Played (LP)</option><option value="Moderately Played">Moderately Played (MP)</option><option value="Heavily Played">Heavily Played (HP)</option><option value="Damaged">Damaged (DMG)</option><option value="">Unconfirmed</option></select></label><label class="field"><span>Market price per copy (USD)</span><input id="editAmount" type="text" inputmode="decimal" placeholder="Enter condition-specific price"></label><small id="editPriceStatus" aria-live="polite"></small><button id="estimatePrice" type="button" class="secondary full">Use rough condition estimate</button><p><a id="priceLookup" target="_blank" rel="noopener noreferrer">Check TCGplayer listings ↗</a></p><small>Market prices vary by printing and condition. Estimates are not live market quotes. Leave the price blank to mark it unpriced.</small><small id="editCopies"></small><p id="editError" class="warn" hidden></p><div class="edit-actions"><button id="cancelEdit" class="secondary" type="button">Cancel</button><button type="submit">Save changes</button></div></form></dialog><nav aria-label="Main navigation"><div class="navinner"><button id="nav-inventory">Inventory</button><button id="nav-offer">Offer <span id="navCount" class="badge">0</span><strong id="navValue">$0.00</strong></button><button id="nav-history">History</button></div></nav><script>
 const $=id=>document.getElementById(id);
 const money=c=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100);
 const storeKey="card-show-companion.v1";
@@ -55,7 +60,63 @@ function selected(){return state.cards.filter(c=>state.selected[c.id]>0&&c.qty>0
 function aggregate(cards,quantity){return cards.reduce((a,c)=>({count:a.count+quantity(c),value:a.value+(c.price??0)*quantity(c),unpriced:a.unpriced+(c.price===null?quantity(c):0)}),{count:0,value:0,unpriced:0})}
 function updateQty(card,n){const next=Math.max(0,Math.min(card.qty,n));if(next)state.selected[card.id]=next;else delete state.selected[card.id];persist();render()}
 function parseAmount(s){if(!/^\d+(?:\.\d{0,2})?$/.test(s.trim()))return null;const c=Math.round(Number(s)*100);return Number.isSafeInteger(c)&&c>=0?c:null}
-function editPrice(c){const val=prompt("Market price per card (USD). Leave blank for unknown.",c.price===null?"":(c.price/100).toFixed(2));if(val===null)return;const p=val.trim()===""?null:parseAmount(val);if(p===null&&val.trim()!==""){alert("Enter a valid nonnegative amount with at most two decimals.");return}c.price=p;persist();render()}
+const CONDITION_FACTOR={"Near Mint":1,"Lightly Played":0.85,"Moderately Played":0.70,"Heavily Played":0.50,"Damaged":0.30};
+let editingCardId=null,editingSource="manual";
+function estimateFor(card,condition){
+  const anchor=card.priceAnchor||{condition:card.condition,price:card.price};
+  const from=CONDITION_FACTOR[anchor.condition],to=CONDITION_FACTOR[condition];
+  if(anchor.price===null||!from||!to)return null;
+  return Math.round(anchor.price*to/from);
+}
+function marketLink(c){
+  const productId=c.tcgplayerId||(/^https:\/\/tcgplayer-cdn\.tcgplayer\.com\/product\/(\d+)_/.exec(c.photo||"")||[])[1];
+  return productId?"https://www.tcgplayer.com/product/"+encodeURIComponent(productId):"https://www.tcgplayer.com/search/all/product?q="+encodeURIComponent([c.name,c.set,c.number].filter(Boolean).join(" "));
+}
+function showEditorPrice(card,condition){
+  const known=condition===card.condition?{price:card.price,source:card.priceSource||"manual"}:card.conditionPrices?.[condition];
+  editingSource=known?.source||"manual";
+  $("editAmount").value=known?.price!=null?(known.price/100).toFixed(2):"";
+  $("editPriceStatus").textContent=known?.price!=null?(editingSource==="estimate"?"Saved estimate — verify with actual listings.":"Saved price for this condition."):"No saved price for this condition. Enter a checked price or use an estimate.";
+  const estimate=estimateFor(card,condition);
+  $("estimatePrice").disabled=estimate===null;
+  $("estimatePrice").textContent=estimate===null?"No estimate available":"Use rough estimate: "+money(estimate);
+}
+function editPrice(c){
+  const card=state.cards.find(x=>x.id===c.id);if(!card)return;
+  editingCardId=card.id;
+  $("editTitle").textContent=card.name;
+  $("editDetails").textContent=[card.set,card.number?"#"+card.number:"",card.printing].filter(Boolean).join(" · ");
+  $("editCondition").value=card.condition||"";
+  $("priceLookup").href=marketLink(card);
+  $("editCopies").textContent=card.qty>1?"This updates all "+card.qty+" remaining copies in this entry.":"";
+  $("editError").hidden=true;
+  showEditorPrice(card,$("editCondition").value);
+  $("cardEditor").showModal();
+}
+$("editCondition").addEventListener("change",()=>{const c=state.cards.find(x=>x.id===editingCardId);if(c)showEditorPrice(c,$("editCondition").value)});
+$("editAmount").addEventListener("input",()=>{editingSource="manual";$("editPriceStatus").textContent="Manually entered price."});
+$("estimatePrice").addEventListener("click",()=>{
+  const c=state.cards.find(x=>x.id===editingCardId);if(!c)return;
+  const value=estimateFor(c,$("editCondition").value);if(value===null)return;
+  $("editAmount").value=(value/100).toFixed(2);editingSource="estimate";
+  $("editPriceStatus").textContent="Estimated only — based on the saved reference price, not live sales.";
+});
+$("cancelEdit").addEventListener("click",()=>$("cardEditor").close());
+function saveConditionPrice(c,condition,price,source){
+  c.conditionPrices={...c.conditionPrices,[c.condition]:{price:c.price,source:c.priceSource||"manual"}};
+  if(!c.priceAnchor&&c.price!==null)c.priceAnchor={condition:c.condition,price:c.price};
+  c.condition=condition;c.price=price;c.priceSource=price===null?"manual":source;
+  c.conditionPrices[condition]={price,source:c.priceSource};
+  if(price!==null&&source==="manual")c.priceAnchor={condition,price};
+}
+$("editForm").addEventListener("submit",e=>{
+  e.preventDefault();
+  const c=state.cards.find(x=>x.id===editingCardId);if(!c)return;
+  const raw=$("editAmount").value.trim(),price=raw===""?null:parseAmount(raw);
+  if(raw!==""&&price===null){$("editError").textContent="Enter a valid nonnegative price with at most two decimals.";$("editError").hidden=false;return}
+  saveConditionPrice(c,$("editCondition").value,price,editingSource);
+  persist();$("cardEditor").close();render();
+});
 function show(v){view=v;if(v!=="inventory")$("inventoryValuation").open=false;render();window.scrollTo(0,0)}
 function renderValuation(cards){const all=aggregate(cards,c=>c.qty),pk=aggregate(cards.filter(c=>c.game==="Pokemon"),c=>c.qty),mtg=aggregate(cards.filter(c=>c.game==="Magic"),c=>c.qty);$("inventoryValue").textContent=money(all.value);$("pokemonValue").textContent=money(pk.value);$("magicValue").textContent=money(mtg.value);$("valuationMissing").hidden=!all.unpriced;$("valuationMissing").textContent=all.unpriced+" unpriced cards excluded";}
 function cardRow(c){
@@ -69,7 +130,7 @@ function cardRow(c){
     art.append(h("img",{src:c.photo,alt:c.name,loading:"lazy",onerror:e=>e.currentTarget.replaceWith(placeholder())}));
     if(c.artApproximate)art.append(h("span",{class:"art-label"},"Art may vary"));
   }else art.append(placeholder());
-  return h("article",{class:"cardrow "+(n?"chosen":"")},art,h("div",{class:"cardinfo"},h("div",{class:"cardtitle"},h("strong",{},c.name),h("span",{class:"condition",title:c.condition||"Condition unconfirmed"},condition)),h("small",{class:"cardmeta"},details)),h("div",{class:"cardactions"},h("button",{class:"price",onclick:()=>editPrice(c),title:"Edit market price"},c.price===null?"Set price":money(c.price)),qty));
+  return h("article",{class:"cardrow "+(n?"chosen":"")},art,h("div",{class:"cardinfo"},h("div",{class:"cardtitle"},h("strong",{},c.name),h("button",{class:"condition edit-condition",title:"Edit condition and market price","aria-label":"Edit condition for "+c.name,onclick:()=>editPrice(c)},condition+" ✎")),h("small",{class:"cardmeta"},details)),h("div",{class:"cardactions"},h("button",{class:"price",onclick:()=>editPrice(c),title:"Edit condition and market price"},c.price===null?"Set price":money(c.price)+(c.priceSource==="estimate"?" ~":"")),qty));
 }
 function renderOffer(){
   const cards=selected(),tot=aggregate(cards,c=>c.count),amount=parseAmount(state.offer),pct=tot.value>0&&amount!==null?amount/tot.value*100:null;
@@ -98,7 +159,7 @@ function render(){
 function complete(){
   const cards=selected(),tot=aggregate(cards,c=>c.count),amount=parseAmount(state.offer);if(!cards.length||tot.unpriced||amount===null||busy)return;
   if(!confirm("Record "+money(amount)+" "+state.kind+" for "+tot.count+" cards?"))return;
-  const items=cards.map(c=>({id:c.id,name:c.name,count:c.count,price:c.price}));
+  const items=cards.map(c=>({id:c.id,name:c.name,count:c.count,price:c.price,condition:c.condition,priceSource:c.priceSource||"manual"}));
   for(const item of items)state.cards.find(c=>c.id===item.id).qty-=item.count;
   state.history.push({date:new Date().toISOString(),kind:state.kind,vendor:state.vendor,amount,market:tot.value,items});
   state.selected={};state.offer="";state.vendor="";persist();show("history");
@@ -151,14 +212,15 @@ async function loadArtwork(){
   artworkBusy=true;
   function apply(c,item,approximate){
     const photo=item?.image_uris?.normal||item?.card_faces?.[0]?.image_uris?.normal;
-    if(photo&&state.cards.includes(c)){c.photo=photo;c.artApproximate=approximate;return true}return false;
+    if(photo&&state.cards.includes(c)){c.photo=photo;c.artApproximate=approximate;c.artIdentity={name:item.name,set:item.set,number:item.collector_number};if(item.tcgplayer_id)c.tcgplayerId=item.tcgplayer_id;return true}return false;
   }
   try{
     const first=await fetchArt(missing.map(artIdentifier));
     const unresolved=missing.filter(c=>!apply(c,matchingArt(c,first,true),!SET_CODES[c.set]||(!c.number&&!ART_NUMBER[c.name])));
-    if(unresolved.length){
-      const fallback=await fetchArt(unresolved.map(c=>SET_CODES[c.set]?{name:c.name,set:SET_CODES[c.set]}:{name:c.name}));
-      for(const c of unresolved)apply(c,matchingArt(c,fallback,false),true);
+    const unknown=unresolved.filter(c=>!SET_CODES[c.set]||!c.number);
+    if(unknown.length){
+      const fallback=await fetchArt(unknown.map(c=>SET_CODES[c.set]?{name:c.name,set:SET_CODES[c.set]}:{name:c.name}));
+      for(const c of unknown)apply(c,matchingArt(c,fallback,true),true);
     }
     persist();render();
   }catch(e){persist();render();console.warn(e.message)}finally{artworkBusy=false}
@@ -179,6 +241,10 @@ function migrateMtgNumbers(){
 }
 function migrateInventory(){
   migrateMtgNumbers();
+  if(!state.exactArtworkMigrated){
+    for(const c of state.cards){if(c.game==="Magic"&&SET_CODES[c.set]&&c.number){c.photo="";c.artApproximate=false;delete c.artIdentity;delete c.tcgplayerId;}}
+    state.exactArtworkMigrated=true;
+  }
   if(state.psyduckStampedMigrated){persist();return;}
   for(const c of state.cards){
     if(c.game==="Pokemon"&&c.name==="Psyduck (Delta Species)"&&c.number==="81/110"&&c.set==="EX Holon Phantoms"){
