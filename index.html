@@ -161,12 +161,16 @@ async function loadArtwork(){
   }catch(e){persist();render();console.warn(e.message)}finally{artworkBusy=false}
 }
 function migrateInventory(){
-  if(state.psyduckFinishMigrated)return;
-  // Correct only the affected printing; never overwrite an edited price or quantity.
+  if(state.psyduckStampedMigrated)return;
   for(const c of state.cards){
-    if(c.game==="Pokemon"&&c.name==="Psyduck (Delta Species)"&&c.number==="81/110"&&c.set==="EX Holon Phantoms"&&c.printing==="Reverse Holofoil")c.printing="Holofoil";
+    if(c.game==="Pokemon"&&c.name==="Psyduck (Delta Species)"&&c.number==="81/110"&&c.set==="EX Holon Phantoms"){
+      if(c.printing==="Holofoil"||c.printing==="Reverse Holofoil"){
+        c.printing="Reverse Holofoil";
+        if(c.price===null)c.price=30000;
+      }
+    }
   }
-  state.psyduckFinishMigrated=true;persist();
+  state.psyduckStampedMigrated=true;persist();
 }
 async function init(){try{const raw=localStorage.getItem(storeKey);if(raw){const saved=JSON.parse(raw);if(saved.version!==1||!Array.isArray(saved.cards)||!Array.isArray(saved.history))throw Error("Invalid saved data");state=saved}else{state.cards=await seed();persist()}ready=true;migrateInventory()}catch(e){$("error").textContent=e.message+" — reload to retry, or use Reset to restore bundled inventory.";$("error").hidden=false}render();if(ready)loadArtwork()}
 init();
