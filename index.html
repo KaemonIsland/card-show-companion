@@ -79,7 +79,7 @@ function undo(){
   for(const item of t.items){const card=state.cards.find(c=>c.id===item.id);if(card)card.qty+=item.count}state.history.pop();persist();render();
 }
 async function seed(){const results=await Promise.all(["data/pokemon.csv","data/mtg.csv"].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error("Cannot load "+path);return fromCSV(await r.text())}));return results.flat()}
-async function reset(){if(busy||!confirm("Reset all inventory, offers and transaction history to the bundled CSVs?"))return;busy=true;try{const cards=await seed();state={...initial(),cards};persist();show("inventory")}catch(e){alert(e.message)}finally{busy=false;render()}}
+async function reset(){if(busy||!confirm("Reset all inventory, offers and transaction history to the bundled CSVs?"))return;busy=true;try{const cards=await seed();state={...initial(),cards};ready=true;$("error").hidden=true;persist();show("inventory")}catch(e){alert(e.message)}finally{busy=false;render()}}
 $("search").addEventListener("input",e=>{query=e.target.value;render()});
 $("sort").addEventListener("change",e=>{sort=e.target.value;render()});
 $("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-game]");if(b){game=b.dataset.game;render()}});
