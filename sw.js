@@ -1,4 +1,4 @@
-const CACHE="card-show-companion-v4";
+const CACHE="card-show-companion-v5";
 const root=new URL("./",self.location.href);
 const urls=["./","index.html","data/pokemon.csv","data/mtg.csv"].map(path=>new URL(path,root).href);
 self.addEventListener("install",event=>event.waitUntil(caches.open(CACHE).then(cache=>cache.addAll(urls)).then(()=>self.skipWaiting())));
