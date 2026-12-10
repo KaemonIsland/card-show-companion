@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#121923"><title>Card Show Companion</title><style>
+:root{color-scheme:dark;--bg:#121923;--panel:#1b2635;--text:#eef4fc;--muted:#a9b8cc;--line:#34455c;--accent:#8ee2bd;--dark:#102b22;font:16px system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);padding-bottom:calc(112px + env(safe-area-inset-bottom))}main{max-width:760px;margin:auto;padding:18px 14px}header{margin-bottom:18px}h1{font-size:1.65rem;margin:0 0 5px;letter-spacing:-.04em}h2{font-size:1.2rem;margin:18px 0 10px}p{margin:5px 0}small,.muted{display:block;color:var(--muted);font-size:.8rem;line-height:1.4}button,input,select{font:inherit}button{border:0;border-radius:10px;background:var(--accent);color:var(--dark);font-weight:700;padding:10px 14px;min-height:44px;cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}button.secondary{background:#29374a;color:var(--text)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input:not([type=range]),select{border:1px solid var(--line);border-radius:10px;background:#152030;color:var(--text);min-height:44px;padding:10px;width:100%}input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:10px 0}.big{font-size:2rem;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.green{color:var(--accent)}.flex{display:flex;gap:10px;align-items:center;justify-content:space-between}.flex>*{min-width:0}.split>*{flex:1}.filters{display:flex;gap:6px;margin:12px 0}.filters button{flex:1;background:#29374a;color:var(--text)}.filters button[aria-pressed=true]{background:var(--accent);color:var(--dark)}.cardrow{display:flex;align-items:center;gap:10px;padding:12px 9px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:7px}.cardrow.chosen{border-color:var(--accent)}.cardrow img{object-fit:contain;border-radius:5px;flex:none}.gameicon{height:60px;width:40px;display:grid;place-items:center;border-radius:6px;background:#29374a;color:var(--muted);flex:none;font-weight:bold}.cardinfo{flex:1;min-width:0;overflow-wrap:anywhere}.cardinfo strong{font-size:.95rem}.note{color:#f4cd91}.qty{display:flex;align-items:center;gap:4px;flex:none}.step{width:38px;padding:0;font-size:1.3rem}.quantity{font-size:.8rem;font-variant-numeric:tabular-nums}.price{padding:3px 0;min-height:32px;background:none;color:var(--accent);font-size:.95rem;text-align:left}.empty{color:var(--muted);padding:20px 0;text-align:center}nav{position:fixed;bottom:0;left:0;right:0;background:#192535;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:5}nav .navinner{max-width:760px;margin:auto;display:flex;gap:8px}nav button{flex:1;background:transparent;color:var(--muted);font-size:.85rem;padding:8px 2px}nav button[aria-current=page]{background:#2a3c50;color:var(--text)}nav strong{display:block;font-size:1rem;color:var(--accent)}.badge{background:var(--accent);color:var(--dark);padding:1px 7px;border-radius:12px;font-size:.75rem}.field{display:block;margin:12px 0}.field span{display:block;color:var(--muted);font-size:.85rem;margin-bottom:5px}.full{width:100%}.historyitem>*{display:block;margin-bottom:8px}.warn{color:#ffce96}.tools{margin-top:20px}.tools summary{cursor:pointer;color:var(--muted)}[hidden]{display:none!important}@media(max-width:375px){.cardrow{gap:5px}.gameicon,.cardrow img{display:none}.step{width:34px}}
+</style></head><body><main><header><h1>Card Show Companion</h1><small>Inventory · Negotiate · Record</small><p id="storageWarning" class="warn" hidden>Local storage unavailable. Changes may be lost on reload.</p><p id="offlineWarning" class="warn" hidden>Offline cache unavailable.</p><p id="error" class="warn" hidden></p></header>
+<section id="inventoryView"><div class="panel"><small>Remaining listed market</small><div class="big" id="inventoryValue">$0.00</div><small id="inventoryCount"></small></div><div class="flex"><input id="search" placeholder="Search name, set, printing…" aria-label="Search inventory"><select id="sort" aria-label="Sort inventory" style="max-width:116px"><option value="price">Price ↓</option><option value="name">Name A–Z</option></select></div><div class="filters" id="filters"><button data-game="all" aria-pressed="true">All</button><button data-game="Pokemon">Pokémon</button><button data-game="Magic">MTG</button></div><div id="cards"></div><details class="tools"><summary>Inventory tools</summary><label class="field"><span>Append TCGplayer CSV</span><input id="import" type="file" accept=".csv,text/csv"></label><button class="secondary" id="reset">Reset to bundled inventory</button></details></section>
+<section id="offerView" hidden><div class="panel"><small>Selected market value</small><div id="selValue" class="big"></div><small id="selCount"></small><div class="flex" style="margin-top:16px"><label for="rate">Expected payout</label><strong id="rateLabel"></strong></div><input id="rate" type="range" min="0" max="100" step="1" value="75"><small>Target offer</small><div id="expected" class="big green"></div><label class="field"><span>Vendor's actual offer (USD)</span><input id="offerAmount" inputmode="decimal" type="text" placeholder="0.00"></label><strong id="effective" class="green" aria-live="polite"></strong><small id="difference"></small><div class="flex split"><label class="field"><span>Transaction type</span><select id="kind"><option value="cash">Cash</option><option value="trade">Trade value</option></select></label><label class="field"><span>Vendor (optional)</span><input id="vendor" placeholder="Table / name"></label></div><button id="complete" class="full">Complete transaction</button></div><div class="flex"><h2>Selected cards</h2><button class="secondary" id="clear">Clear</button></div><div id="selectedCards"></div></section>
+<section id="historyView" hidden><div class="flex split"><div class="panel"><small>Cash received</small><div class="big green" id="cashTotal"></div></div><div class="panel"><small>Trade value</small><div class="big" id="tradeTotal"></div></div></div><h2>Transactions</h2><div id="historyCards"></div></section>
+</main><nav aria-label="Main navigation"><div class="navinner"><button id="nav-inventory">Inventory</button><button id="nav-offer">Offer <span id="navCount" class="badge">0</span><strong id="navValue">$0.00</strong></button><button id="nav-history">History</button></div></nav><script>
+const $=id=>document.getElementById(id);
+const money=c=>new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(c/100);
+const storeKey="card-show-companion.v1";
+const h=(tag,props={},...children)=>{const el=document.createElement(tag);for(const [k,v] of Object.entries(props)){if(k==="class")el.className=v;else if(k.startsWith("on"))el.addEventListener(k.slice(2),v);else if(k==="disabled")el.disabled=v;else el.setAttribute(k,v)}for(const c of children.flat())if(c!=null)el.append(c);return el};
+function parseCSV(text){
+  const rows=[];let row=[],field="",quoted=false;
+  text=text.replace(/^\uFEFF/,"");
+  for(let i=0;i<text.length;i++){const ch=text[i];if(ch==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++}else quoted=!quoted}else if(ch===","&&!quoted){row.push(field);field=""}else if((ch==="\n"||ch==="\r")&&!quoted){if(ch==="\r"&&text[i+1]==="\n")i++;row.push(field);if(row.some(Boolean))rows.push(row);row=[];field=""}else field+=ch}
+  if(quoted)throw Error("Unclosed CSV quote");row.push(field);if(row.some(Boolean))rows.push(row);const headers=rows.shift()?.map(s=>s.trim())??[];
+  if(!headers.includes("Product Name")||!headers.includes("TCG Market Price"))throw Error("Expected TCGplayer export columns: Product Name and TCG Market Price.");
+  return rows.map(r=>Object.fromEntries(headers.map((key,i)=>[key,r[i]?.trim()??""])));
+}
+function fromCSV(text){
+  return parseCSV(text).map((r,i)=>{
+    const name=r["Product Name"],game=/pokemon|pokémon/i.test(r["Product Line"])?"Pokemon":/magic|mtg/i.test(r["Product Line"])?"Magic":"";
+    const q=Number(r["Total Quantity"]||r["Add to Quantity"]||"1"),p=r["TCG Market Price"],price=p===""?null:Math.round(Number(p.replace(/[$,]/g,""))*100);
+    if(!name||!game||!Number.isSafeInteger(q)||q<1||price!==null&&(!Number.isSafeInteger(price)||price<0))throw Error("Invalid card, game, quantity or price on row "+(i+2));
+    return {id:crypto.randomUUID?crypto.randomUUID():Date.now()+"-"+Math.random(),name,game,set:r["Set Name"]||"",number:r.Number||"",condition:r.Condition||"",printing:r.Printing||"",price,qty:q,notes:r.Notes||"",photo:r["Photo URL"]||""};
+  });
+}
+const initial=()=>({version:1,cards:[],selected:{},rate:75,offer:"",kind:"cash",vendor:"",history:[]});
+let state=initial(),view="inventory",game="all",query="",sort="price",ready=false,busy=false;
+function persist(){try{localStorage.setItem(storeKey,JSON.stringify(state));$("storageWarning").hidden=true}catch(e){$("storageWarning").hidden=false}}
+function selected(){return state.cards.filter(c=>state.selected[c.id]>0&&c.qty>0).map(c=>({...c,count:Math.min(c.qty,state.selected[c.id])}))}
+function aggregate(cards,quantity){return cards.reduce((a,c)=>({count:a.count+quantity(c),value:a.value+(c.price??0)*quantity(c),unpriced:a.unpriced+(c.price===null?quantity(c):0)}),{count:0,value:0,unpriced:0})}
+function updateQty(card,n){const next=Math.max(0,Math.min(card.qty,n));if(next)state.selected[card.id]=next;else delete state.selected[card.id];persist();render()}
+function parseAmount(s){if(!/^\d+(?:\.\d{0,2})?$/.test(s.trim()))return null;const c=Math.round(Number(s)*100);return Number.isSafeInteger(c)&&c>=0?c:null}
+function editPrice(c){const val=prompt("Market price per card (USD). Leave blank for unknown.",c.price===null?"":(c.price/100).toFixed(2));if(val===null)return;const p=val.trim()===""?null:parseAmount(val);if(p===null&&val.trim()!==""){alert("Enter a valid nonnegative amount with at most two decimals.");return}c.price=p;persist();render()}
+function show(v){view=v;render();window.scrollTo(0,0)}
+function cardRow(c){
+  const n=state.selected[c.id]||0;
+  const details=[c.game,c.set||"Set unconfirmed",c.number?"#"+c.number:"",c.printing,c.condition||"Condition unconfirmed"].filter(Boolean).join(" · ");
+  const qty=h("div",{class:"qty"},h("button",{class:"secondary step",disabled:n===0,onclick:()=>updateQty(c,n-1),"aria-label":"Remove one "+c.name},"−"),h("span",{class:"quantity"},n+" / "+c.qty),h("button",{class:"step",disabled:n>=c.qty,onclick:()=>updateQty(c,n+1),"aria-label":"Select one "+c.name},"+"));
+  const pic=c.photo&&/^https:\/\/tcgplayer-cdn\.tcgplayer\.com\//.test(c.photo)?h("img",{src:c.photo,alt:"",loading:"lazy",width:"44",height:"62"}):h("div",{class:"gameicon","aria-hidden":"true"},c.game==="Magic"?"M":"P");
+  return h("article",{class:"cardrow "+(n?"chosen":"")},pic,h("div",{class:"cardinfo"},h("strong",{},c.name),h("small",{},details),c.notes?h("small",{class:"note"},c.notes):null,h("button",{class:"price",onclick:()=>editPrice(c),title:"Edit market price"},c.price===null?"Set price":money(c.price)+" each"," ✎")),qty);
+}
+function renderOffer(){
+  const cards=selected(),tot=aggregate(cards,c=>c.count),amount=parseAmount(state.offer),pct=tot.value>0&&amount!==null?amount/tot.value*100:null;
+  $("selValue").textContent=money(tot.value);$("selCount").textContent=tot.count+" selected"+(tot.unpriced?" · "+tot.unpriced+" unpriced":"");
+  $("rateLabel").textContent=state.rate+"%";$("expected").textContent=money(Math.round(tot.value*state.rate/100));
+  $("effective").textContent=tot.unpriced?"Set missing prices first":pct===null?"—":pct.toFixed(1)+"% of market";
+  $("difference").textContent=amount===null||tot.unpriced?"":money(amount-Math.round(tot.value*state.rate/100))+" vs. target";
+  $("complete").disabled=!ready||busy||!tot.count||tot.unpriced>0||amount===null;
+  $("clear").disabled=!tot.count;
+}
+function render(){
+  const available=state.cards.filter(c=>c.qty>0),tot=aggregate(available,c=>c.qty),sel=aggregate(selected(),c=>c.count);
+  $("inventoryValue").textContent=money(tot.value);$("inventoryCount").textContent=tot.count+" cards available"+(tot.unpriced?" · "+tot.unpriced+" unpriced":"");
+  $("navCount").textContent=sel.count;$("navValue").textContent=money(sel.value);
+  for(const v of ["inventory","offer","history"]){$(v+"View").hidden=view!==v;$("nav-"+v).setAttribute("aria-current",view===v?"page":"false")}
+  $("filters").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.game===game?"true":"false"));
+  const filtered=available.filter(c=>(game==="all"||c.game===game)&&[c.name,c.set,c.number,c.printing,c.notes].join(" ").toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==="name"?a.name.localeCompare(b.name):(b.price??-1)-(a.price??-1)||a.name.localeCompare(b.name));
+  $("cards").replaceChildren(...(filtered.length?filtered.map(cardRow):[h("p",{class:"empty"},ready?"No matching cards.":"Loading inventory…")]));
+  $("selectedCards").replaceChildren(...(sel.count?selected().map(cardRow):[h("p",{class:"empty"},"Select cards from Inventory to calculate an offer.")]));
+  $("rate").value=state.rate;$("offerAmount").value=state.offer;$("kind").value=state.kind;$("vendor").value=state.vendor;
+  renderOffer();
+  const cash=state.history.filter(t=>t.kind==="cash").reduce((a,t)=>a+t.amount,0),trade=state.history.filter(t=>t.kind==="trade").reduce((a,t)=>a+t.amount,0);
+  $("cashTotal").textContent=money(cash);$("tradeTotal").textContent=money(trade);
+  $("historyCards").replaceChildren(...(state.history.length?[...state.history].reverse().map((t,i)=>h("article",{class:"panel historyitem"},h("strong",{},money(t.amount)+" · "+(t.kind==="cash"?"Cash":"Trade")),h("small",{},new Date(t.date).toLocaleString()+" · "+(t.vendor||"Unnamed vendor")+" · "+(t.market?(t.amount/t.market*100).toFixed(1)+"%":"—")),h("small",{},t.items.map(c=>c.count+" × "+c.name).join(", ")),i===0?h("button",{class:"secondary",onclick:undo},"Undo latest transaction"):null)):[h("p",{class:"empty"},"No completed transactions yet.")]));
+}
+function complete(){
+  const cards=selected(),tot=aggregate(cards,c=>c.count),amount=parseAmount(state.offer);if(!cards.length||tot.unpriced||amount===null||busy)return;
+  if(!confirm("Record "+money(amount)+" "+state.kind+" for "+tot.count+" cards?"))return;
+  const items=cards.map(c=>({id:c.id,name:c.name,count:c.count,price:c.price}));
+  for(const item of items)state.cards.find(c=>c.id===item.id).qty-=item.count;
+  state.history.push({date:new Date().toISOString(),kind:state.kind,vendor:state.vendor,amount,market:tot.value,items});
+  state.selected={};state.offer="";state.vendor="";persist();show("history");
+}
+function undo(){
+  const t=state.history.at(-1);if(!t||!confirm("Undo latest transaction and restore its cards?"))return;
+  for(const item of t.items){const card=state.cards.find(c=>c.id===item.id);if(card)card.qty+=item.count}state.history.pop();persist();render();
+}
+async function seed(){const results=await Promise.all(["data/pokemon.csv","data/mtg.csv"].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error("Cannot load "+path);return fromCSV(await r.text())}));return results.flat()}
+async function reset(){if(busy||!confirm("Reset all inventory, offers and transaction history to the bundled CSVs?"))return;busy=true;try{const cards=await seed();state={...initial(),cards};ready=true;$("error").hidden=true;persist();show("inventory")}catch(e){alert(e.message)}finally{busy=false;render()}}
+$("search").addEventListener("input",e=>{query=e.target.value;render()});
+$("sort").addEventListener("change",e=>{sort=e.target.value;render()});
+$("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-game]");if(b){game=b.dataset.game;render()}});
+for(const v of ["inventory","offer","history"])$("nav-"+v).addEventListener("click",()=>show(v));
+$("rate").addEventListener("input",e=>{state.rate=Number(e.target.value);persist();renderOffer()});
+$("offerAmount").addEventListener("input",e=>{state.offer=e.target.value;persist();renderOffer()});
+$("kind").addEventListener("change",e=>{state.kind=e.target.value;persist()});
+$("vendor").addEventListener("input",e=>{state.vendor=e.target.value;persist()});
+$("complete").addEventListener("click",complete);
+$("clear").addEventListener("click",()=>{if(confirm("Clear selected cards and offer?")){state.selected={};state.offer="";persist();render()}});
+$("reset").addEventListener("click",reset);
+$("import").addEventListener("change",async e=>{if(!ready||busy){e.target.value="";return}busy=true;try{const file=e.target.files[0];if(!file)return;const cards=fromCSV(await file.text());if(cards.length&&confirm("Append "+cards.length+" inventory entries? Existing cards will not be replaced; avoid importing duplicates.")){state.cards.push(...cards);persist();render()}}catch(err){alert(err.message)}finally{busy=false;e.target.value="";render()}});
+async function init(){try{const raw=localStorage.getItem(storeKey);if(raw){const saved=JSON.parse(raw);if(saved.version!==1||!Array.isArray(saved.cards)||!Array.isArray(saved.history))throw Error("Invalid saved data");state=saved}else{state.cards=await seed();persist()}ready=true}catch(e){$("error").textContent=e.message+" — reload to retry, or use Reset to restore bundled inventory.";$("error").hidden=false}render()}
+init();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{$("offlineWarning").hidden=false});
+</script></body></html>
