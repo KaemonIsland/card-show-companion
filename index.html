@@ -1,8 +1,29 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#121923"><title>Card Show Companion</title><style>
 :root{color-scheme:dark;--bg:#121923;--panel:#1b2635;--text:#eef4fc;--muted:#a9b8cc;--line:#34455c;--accent:#8ee2bd;--dark:#102b22;font:16px system-ui,sans-serif}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);padding-bottom:calc(112px + env(safe-area-inset-bottom))}main{max-width:760px;margin:auto;padding:18px 14px}header{margin-bottom:18px}h1{font-size:1.65rem;margin:0 0 5px;letter-spacing:-.04em}h2{font-size:1.2rem;margin:18px 0 10px}p{margin:5px 0}small,.muted{display:block;color:var(--muted);font-size:.8rem;line-height:1.4}button,input,select{font:inherit}button{border:0;border-radius:10px;background:var(--accent);color:var(--dark);font-weight:700;padding:10px 14px;min-height:44px;cursor:pointer}button:disabled{opacity:.35;cursor:not-allowed}button.secondary{background:#29374a;color:var(--text)}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}input:not([type=range]),select{border:1px solid var(--line);border-radius:10px;background:#152030;color:var(--text);min-height:44px;padding:10px;width:100%}input[type=range]{width:100%;accent-color:var(--accent);min-height:44px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:15px;margin:10px 0}.big{font-size:2rem;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums}.green{color:var(--accent)}.flex{display:flex;gap:10px;align-items:center;justify-content:space-between}.flex>*{min-width:0}.split>*{flex:1}.filters{display:flex;gap:6px;margin:12px 0}.filters button{flex:1;background:#29374a;color:var(--text)}.filters button[aria-pressed=true]{background:var(--accent);color:var(--dark)}.cardrow{display:flex;align-items:center;gap:10px;padding:12px 9px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:7px}.cardrow.chosen{border-color:var(--accent)}.cardrow img{object-fit:contain;border-radius:5px;flex:none}.gameicon{height:60px;width:40px;display:grid;place-items:center;border-radius:6px;background:#29374a;color:var(--muted);flex:none;font-weight:bold}.cardinfo{flex:1;min-width:0;overflow-wrap:anywhere}.cardinfo strong{font-size:.95rem}.note{color:#f4cd91}.qty{display:flex;align-items:center;gap:4px;flex:none}.step{width:38px;padding:0;font-size:1.3rem}.quantity{font-size:.8rem;font-variant-numeric:tabular-nums}.price{padding:3px 0;min-height:32px;background:none;color:var(--accent);font-size:.95rem;text-align:left}.empty{color:var(--muted);padding:20px 0;text-align:center}nav{position:fixed;bottom:0;left:0;right:0;background:#192535;border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom));z-index:5}nav .navinner{max-width:760px;margin:auto;display:flex;gap:8px}nav button{flex:1;background:transparent;color:var(--muted);font-size:.85rem;padding:8px 2px}nav button[aria-current=page]{background:#2a3c50;color:var(--text)}nav strong{display:block;font-size:1rem;color:var(--accent)}.badge{background:var(--accent);color:var(--dark);padding:1px 7px;border-radius:12px;font-size:.75rem}.field{display:block;margin:12px 0}.field span{display:block;color:var(--muted);font-size:.85rem;margin-bottom:5px}.full{width:100%}.historyitem>*{display:block;margin-bottom:8px}.warn{color:#ffce96}.tools{margin-top:20px}.tools summary{cursor:pointer;color:var(--muted)}[hidden]{display:none!important}@media(max-width:375px){.cardrow{gap:5px}.gameicon,.cardrow img{display:none}.step{width:34px}}
+
+/* Two-column card gallery, including narrow phones. */
+#cards,#selectedCards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#cards>.empty,#selectedCards>.empty{grid-column:1/-1}
+.cardrow{display:flex;flex-direction:column;align-items:stretch;gap:7px;padding:9px;margin:0;min-width:0}
+.cardrow.chosen{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.cardart{display:grid;place-items:center;aspect-ratio:5/7;position:relative;min-width:0;border-radius:7px;background:#152030;overflow:hidden}
+.cardart img{display:block;width:100%;height:100%;object-fit:contain;border-radius:7px}
+.cardart .gameicon{display:grid;width:100%;height:100%;padding:10px;text-align:center;font-size:.75rem}
+.cardart .art-label{position:absolute;bottom:5px;left:5px;background:#121923e8;padding:3px 5px;border-radius:4px;font-size:.65rem;color:var(--muted)}
+.cardinfo{display:flex;flex-direction:column;gap:4px;flex:1}
+.cardinfo strong{font-size:.88rem;line-height:1.3}
+.cardtitle{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px}
+.condition{font-size:.7rem;color:var(--muted);white-space:nowrap}
+.cardmeta{font-size:.72rem;line-height:1.3}
+.cardactions{display:flex;align-items:center;justify-content:space-between;gap:3px;margin-top:auto;flex-wrap:wrap}
+.cardactions .price{font-size:.9rem;min-height:44px;padding:0;white-space:nowrap}
+.cardactions .qty{gap:3px;min-width:0;margin-left:auto}
+.cardactions .step{width:30px;min-height:44px;padding:0;font-size:1.15rem}
+.cardactions .quantity{font-size:.68rem;white-space:nowrap}
+@media(max-width:375px){main{padding-inline:9px}#cards,#selectedCards{gap:7px}.cardrow{padding:6px}.cardactions .step{width:27px}.cardactions .price{font-size:.82rem}}
 </style></head><body><main><header><h1>Card Show Companion</h1><small>Inventory · Negotiate · Record</small><p id="storageWarning" class="warn" hidden>Local storage unavailable. Changes may be lost on reload.</p><p id="offlineWarning" class="warn" hidden>Offline cache unavailable.</p><p id="error" class="warn" hidden></p></header>
-<section id="inventoryView"><div class="panel"><small>Remaining listed market</small><div class="big" id="inventoryValue">$0.00</div><small id="inventoryCount"></small></div><div class="flex"><input id="search" placeholder="Search name, set, printing…" aria-label="Search inventory"><select id="sort" aria-label="Sort inventory" style="max-width:116px"><option value="price">Price ↓</option><option value="name">Name A–Z</option></select></div><div class="filters" id="filters"><button data-game="all" aria-pressed="true">All</button><button data-game="Pokemon">Pokémon</button><button data-game="Magic">MTG</button></div><div id="cards"></div><details class="tools"><summary>Inventory tools</summary><label class="field"><span>Append TCGplayer CSV</span><input id="import" type="file" accept=".csv,text/csv"></label><button class="secondary" id="reset">Reset to bundled inventory</button></details></section>
+<section id="inventoryView"><div class="flex"><input id="search" placeholder="Search name, set, printing…" aria-label="Search inventory"><select id="sort" aria-label="Sort inventory" style="max-width:116px"><option value="price">Price ↓</option><option value="name">Name A–Z</option></select></div><div class="filters" id="filters"><button data-game="all" aria-pressed="true">All</button><button data-game="Pokemon">Pokémon</button><button data-game="Magic">MTG</button></div><div id="cards"></div><details class="tools"><summary>Inventory tools</summary><label class="field"><span>Append TCGplayer CSV</span><input id="import" type="file" accept=".csv,text/csv"></label><button class="secondary" id="reset">Reset to bundled inventory</button></details></section>
 <section id="offerView" hidden><div class="panel"><small>Selected market value</small><div id="selValue" class="big"></div><small id="selCount"></small><div class="flex" style="margin-top:16px"><label for="rate">Expected payout</label><strong id="rateLabel"></strong></div><input id="rate" type="range" min="0" max="100" step="1" value="75"><small>Target offer</small><div id="expected" class="big green"></div><label class="field"><span>Vendor's actual offer (USD)</span><input id="offerAmount" inputmode="decimal" type="text" placeholder="0.00"></label><strong id="effective" class="green" aria-live="polite"></strong><small id="difference"></small><div class="flex split"><label class="field"><span>Transaction type</span><select id="kind"><option value="cash">Cash</option><option value="trade">Trade value</option></select></label><label class="field"><span>Vendor (optional)</span><input id="vendor" placeholder="Table / name"></label></div><button id="complete" class="full">Complete transaction</button></div><div class="flex"><h2>Selected cards</h2><button class="secondary" id="clear">Clear</button></div><div id="selectedCards"></div></section>
 <section id="historyView" hidden><div class="flex split"><div class="panel"><small>Cash received</small><div class="big green" id="cashTotal"></div></div><div class="panel"><small>Trade value</small><div class="big" id="tradeTotal"></div></div></div><h2>Transactions</h2><div id="historyCards"></div></section>
 </main><nav aria-label="Main navigation"><div class="navinner"><button id="nav-inventory">Inventory</button><button id="nav-offer">Offer <span id="navCount" class="badge">0</span><strong id="navValue">$0.00</strong></button><button id="nav-history">History</button></div></nav><script>
@@ -37,10 +58,16 @@ function editPrice(c){const val=prompt("Market price per card (USD). Leave blank
 function show(v){view=v;render();window.scrollTo(0,0)}
 function cardRow(c){
   const n=state.selected[c.id]||0;
-  const details=[c.game,c.set||"Set unconfirmed",c.number?"#"+c.number:"",c.printing,c.condition||"Condition unconfirmed"].filter(Boolean).join(" · ");
-  const qty=h("div",{class:"qty"},h("button",{class:"secondary step",disabled:n===0,onclick:()=>updateQty(c,n-1),"aria-label":"Remove one "+c.name},"−"),h("span",{class:"quantity"},n+" / "+c.qty),h("button",{class:"step",disabled:n>=c.qty,onclick:()=>updateQty(c,n+1),"aria-label":"Select one "+c.name},"+"));
-  const pic=c.photo&&/^https:\/\/tcgplayer-cdn\.tcgplayer\.com\//.test(c.photo)?h("img",{src:c.photo,alt:"",loading:"lazy",width:"44",height:"62"}):h("div",{class:"gameicon","aria-hidden":"true"},c.game==="Magic"?"M":"P");
-  return h("article",{class:"cardrow "+(n?"chosen":"")},pic,h("div",{class:"cardinfo"},h("strong",{},c.name),h("small",{},details),c.game!=="Magic"&&c.notes?h("small",{class:"note"},c.notes):null,h("button",{class:"price",onclick:()=>editPrice(c),title:"Edit market price"},c.price===null?"Set price":money(c.price)+" each"," ✎")),qty);
+  const details=[c.set||"Set unconfirmed",c.number?"#"+c.number:"",c.printing&&c.printing!=="Normal"?c.printing:""].filter(Boolean).join(" · ");
+  const condition=({"Near Mint":"NM","Lightly Played":"LP","Moderately Played":"MP","Heavily Played":"HP","Damaged":"DMG"})[c.condition]||c.condition||"—";
+  const qty=h("div",{class:"qty"},h("button",{class:"secondary step",disabled:n===0,onclick:()=>updateQty(c,n-1),"aria-label":"Remove one "+c.name},"−"),h("span",{class:"quantity"},n+"/"+c.qty),h("button",{class:"step",disabled:n>=c.qty,onclick:()=>updateQty(c,n+1),"aria-label":"Select one "+c.name},"+"));
+  const placeholder=()=>h("div",{class:"gameicon"}, "Artwork unavailable");
+  const art=h("div",{class:"cardart"});
+  if(c.photo&&/^https:\/\/(?:tcgplayer-cdn\.tcgplayer\.com|cards\.scryfall\.io)\//.test(c.photo)){
+    art.append(h("img",{src:c.photo,alt:c.name,loading:"lazy",onerror:e=>e.currentTarget.replaceWith(placeholder())}));
+    if(c.artApproximate)art.append(h("span",{class:"art-label"},"Art may vary"));
+  }else art.append(placeholder());
+  return h("article",{class:"cardrow "+(n?"chosen":"")},art,h("div",{class:"cardinfo"},h("div",{class:"cardtitle"},h("strong",{},c.name),h("span",{class:"condition",title:c.condition||"Condition unconfirmed"},condition)),h("small",{class:"cardmeta"},details)),h("div",{class:"cardactions"},h("button",{class:"price",onclick:()=>editPrice(c),title:"Edit market price"},c.price===null?"Set price":money(c.price)),qty));
 }
 function renderOffer(){
   const cards=selected(),tot=aggregate(cards,c=>c.count),amount=parseAmount(state.offer),pct=tot.value>0&&amount!==null?amount/tot.value*100:null;
@@ -52,8 +79,7 @@ function renderOffer(){
   $("clear").disabled=!tot.count;
 }
 function render(){
-  const available=state.cards.filter(c=>c.qty>0),tot=aggregate(available,c=>c.qty),sel=aggregate(selected(),c=>c.count);
-  $("inventoryValue").textContent=money(tot.value);$("inventoryCount").textContent=tot.count+" cards available"+(tot.unpriced?" · "+tot.unpriced+" unpriced":"");
+  const available=state.cards.filter(c=>c.qty>0),sel=aggregate(selected(),c=>c.count);
   $("navCount").textContent=sel.count;$("navValue").textContent=money(sel.value);
   for(const v of ["inventory","offer","history"]){$(v+"View").hidden=view!==v;$("nav-"+v).setAttribute("aria-current",view===v?"page":"false")}
   $("filters").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.game===game?"true":"false"));
@@ -79,7 +105,7 @@ function undo(){
   for(const item of t.items){const card=state.cards.find(c=>c.id===item.id);if(card)card.qty+=item.count}state.history.pop();persist();render();
 }
 async function seed(){const results=await Promise.all(["data/pokemon.csv","data/mtg.csv"].map(async path=>{const r=await fetch(path);if(!r.ok)throw Error("Cannot load "+path);return fromCSV(await r.text())}));return results.flat()}
-async function reset(){if(busy||!confirm("Reset all inventory, offers and transaction history to the bundled CSVs?"))return;busy=true;try{const cards=await seed();state={...initial(),cards};ready=true;$("error").hidden=true;persist();show("inventory")}catch(e){alert(e.message)}finally{busy=false;render()}}
+async function reset(){if(busy||!confirm("Reset all inventory, offers and transaction history to the bundled CSVs?"))return;busy=true;try{const cards=await seed();state={...initial(),cards};ready=true;$("error").hidden=true;persist();show("inventory");loadArtwork()}catch(e){alert(e.message)}finally{busy=false;render()}}
 $("search").addEventListener("input",e=>{query=e.target.value;render()});
 $("sort").addEventListener("change",e=>{sort=e.target.value;render()});
 $("filters").addEventListener("click",e=>{const b=e.target.closest("button[data-game]");if(b){game=b.dataset.game;render()}});
@@ -91,8 +117,57 @@ $("vendor").addEventListener("input",e=>{state.vendor=e.target.value;persist()})
 $("complete").addEventListener("click",complete);
 $("clear").addEventListener("click",()=>{if(confirm("Clear selected cards and offer?")){state.selected={};state.offer="";persist();render()}});
 $("reset").addEventListener("click",reset);
-$("import").addEventListener("change",async e=>{if(!ready||busy){e.target.value="";return}busy=true;try{const file=e.target.files[0];if(!file)return;const cards=fromCSV(await file.text());if(cards.length&&confirm("Append "+cards.length+" inventory entries? Existing cards will not be replaced; avoid importing duplicates.")){state.cards.push(...cards);persist();render()}}catch(err){alert(err.message)}finally{busy=false;e.target.value="";render()}});
-async function init(){try{const raw=localStorage.getItem(storeKey);if(raw){const saved=JSON.parse(raw);if(saved.version!==1||!Array.isArray(saved.cards)||!Array.isArray(saved.history))throw Error("Invalid saved data");state=saved}else{state.cards=await seed();persist()}ready=true}catch(e){$("error").textContent=e.message+" — reload to retry, or use Reset to restore bundled inventory.";$("error").hidden=false}render()}
+$("import").addEventListener("change",async e=>{if(!ready||busy){e.target.value="";return}busy=true;try{const file=e.target.files[0];if(!file)return;const cards=fromCSV(await file.text());if(cards.length&&confirm("Append "+cards.length+" inventory entries? Existing cards will not be replaced; avoid importing duplicates.")){state.cards.push(...cards);migrateInventory();render();loadArtwork()}}catch(err){alert(err.message)}finally{busy=false;e.target.value="";render()}});
+
+const SET_CODES={"Time Spiral":"tsp","The Lost Caverns of Ixalan":"lci","Murders at Karlov Manor":"mkm","The List":"plst","Time Spiral Remastered":"tsr","Avacyn Restored":"avr","Secret Lair Drop":"sld","Wilds of Eldraine":"woe","Bloomburrow":"blb","Final Fantasy":"fin","Future Sight":"fut","Commander Legends: Battle for Baldur's Gate":"clb","The Lord of the Rings: Tales of Middle-earth":"ltr","Magic 2012":"m12","Mirrodin":"mrd","Adventures in the Forgotten Realms":"afr","Kaldheim Promos":"pkhm","Duskmourn: House of Horror Commander":"dsc"};
+const ART_NUMBER={"Containment Priest":"292","Roaming Throne":"258"};
+function artIdentifier(c){
+  const set=SET_CODES[c.set],number=c.number||ART_NUMBER[c.name];
+  return set&&number?{set,collector_number:number}:set?{set,name:c.name}:{name:c.name};
+}
+const normalizedName=n=>n.normalize("NFC").toLowerCase();
+function matchingArt(c,items,strict){
+  const set=SET_CODES[c.set],number=c.number||ART_NUMBER[c.name];
+  return items.find(item=>normalizedName(item.name)===normalizedName(c.name)&&(!strict||(!set||item.set===set)&&(!number||item.collector_number===number)));
+}
+async function fetchArt(identifiers){
+  const unique=[...new Map(identifiers.map(i=>[JSON.stringify(i),i])).values()];
+  const cards=[];
+  for(let i=0;i<unique.length;i+=75){
+    const r=await fetch("https://api.scryfall.com/cards/collection",{method:"POST",headers:{"Content-Type":"application/json","Accept":"application/json"},body:JSON.stringify({identifiers:unique.slice(i,i+75)})});
+    if(!r.ok)throw Error("Scryfall artwork lookup: "+r.status);
+    cards.push(...(await r.json()).data);
+  }
+  return cards;
+}
+let artworkBusy=false;
+async function loadArtwork(){
+  if(artworkBusy)return;
+  const missing=state.cards.filter(c=>c.game==="Magic"&&!c.photo);
+  if(!missing.length)return;
+  artworkBusy=true;
+  function apply(c,item,approximate){
+    const photo=item?.image_uris?.normal||item?.card_faces?.[0]?.image_uris?.normal;
+    if(photo&&state.cards.includes(c)){c.photo=photo;c.artApproximate=approximate;return true}return false;
+  }
+  try{
+    const first=await fetchArt(missing.map(artIdentifier));
+    const unresolved=missing.filter(c=>!apply(c,matchingArt(c,first,true),!SET_CODES[c.set]||(!c.number&&!ART_NUMBER[c.name])));
+    if(unresolved.length){
+      const fallback=await fetchArt(unresolved.map(c=>SET_CODES[c.set]?{name:c.name,set:SET_CODES[c.set]}:{name:c.name}));
+      for(const c of unresolved)apply(c,matchingArt(c,fallback,false),true);
+    }
+    persist();render();
+  }catch(e){persist();render();console.warn(e.message)}finally{artworkBusy=false}
+}
+function migrateInventory(){
+  // Correct only the affected printing; never overwrite an edited price or quantity.
+  for(const c of state.cards){
+    if(c.game==="Pokemon"&&c.name==="Psyduck (Delta Species)"&&c.number==="81/110"&&c.set==="EX Holon Phantoms"&&c.printing==="Reverse Holofoil")c.printing="Holofoil";
+  }
+  persist();
+}
+async function init(){try{const raw=localStorage.getItem(storeKey);if(raw){const saved=JSON.parse(raw);if(saved.version!==1||!Array.isArray(saved.cards)||!Array.isArray(saved.history))throw Error("Invalid saved data");state=saved}else{state.cards=await seed();persist()}ready=true;migrateInventory()}catch(e){$("error").textContent=e.message+" — reload to retry, or use Reset to restore bundled inventory.";$("error").hidden=false}render();if(ready)loadArtwork()}
 init();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("./sw.js").catch(()=>{$("offlineWarning").hidden=false});
 </script></body></html>
