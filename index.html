@@ -40,7 +40,7 @@ function cardRow(c){
   const details=[c.game,c.set||"Set unconfirmed",c.number?"#"+c.number:"",c.printing,c.condition||"Condition unconfirmed"].filter(Boolean).join(" · ");
   const qty=h("div",{class:"qty"},h("button",{class:"secondary step",disabled:n===0,onclick:()=>updateQty(c,n-1),"aria-label":"Remove one "+c.name},"−"),h("span",{class:"quantity"},n+" / "+c.qty),h("button",{class:"step",disabled:n>=c.qty,onclick:()=>updateQty(c,n+1),"aria-label":"Select one "+c.name},"+"));
   const pic=c.photo&&/^https:\/\/tcgplayer-cdn\.tcgplayer\.com\//.test(c.photo)?h("img",{src:c.photo,alt:"",loading:"lazy",width:"44",height:"62"}):h("div",{class:"gameicon","aria-hidden":"true"},c.game==="Magic"?"M":"P");
-  return h("article",{class:"cardrow "+(n?"chosen":"")},pic,h("div",{class:"cardinfo"},h("strong",{},c.name),h("small",{},details),c.notes?h("small",{class:"note"},c.notes):null,h("button",{class:"price",onclick:()=>editPrice(c),title:"Edit market price"},c.price===null?"Set price":money(c.price)+" each"," ✎")),qty);
+  return h("article",{class:"cardrow "+(n?"chosen":"")},pic,h("div",{class:"cardinfo"},h("strong",{},c.name),h("small",{},details),c.game!=="Magic"&&c.notes?h("small",{class:"note"},c.notes):null,h("button",{class:"price",onclick:()=>editPrice(c),title:"Edit market price"},c.price===null?"Set price":money(c.price)+" each"," ✎")),qty);
 }
 function renderOffer(){
   const cards=selected(),tot=aggregate(cards,c=>c.count),amount=parseAmount(state.offer),pct=tot.value>0&&amount!==null?amount/tot.value*100:null;
@@ -57,7 +57,7 @@ function render(){
   $("navCount").textContent=sel.count;$("navValue").textContent=money(sel.value);
   for(const v of ["inventory","offer","history"]){$(v+"View").hidden=view!==v;$("nav-"+v).setAttribute("aria-current",view===v?"page":"false")}
   $("filters").querySelectorAll("button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.game===game?"true":"false"));
-  const filtered=available.filter(c=>(game==="all"||c.game===game)&&[c.name,c.set,c.number,c.printing,c.notes].join(" ").toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==="name"?a.name.localeCompare(b.name):(b.price??-1)-(a.price??-1)||a.name.localeCompare(b.name));
+  const filtered=available.filter(c=>(game==="all"||c.game===game)&&[c.name,c.set,c.number,c.printing,c.game==="Magic"?"":c.notes].join(" ").toLowerCase().includes(query.toLowerCase())).sort((a,b)=>sort==="name"?a.name.localeCompare(b.name):(b.price??-1)-(a.price??-1)||a.name.localeCompare(b.name));
   $("cards").replaceChildren(...(filtered.length?filtered.map(cardRow):[h("p",{class:"empty"},ready?"No matching cards.":"Loading inventory…")]));
   $("selectedCards").replaceChildren(...(sel.count?selected().map(cardRow):[h("p",{class:"empty"},"Select cards from Inventory to calculate an offer.")]));
   $("rate").value=state.rate;$("offerAmount").value=state.offer;$("kind").value=state.kind;$("vendor").value=state.vendor;
