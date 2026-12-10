@@ -225,7 +225,7 @@ async function loadArtwork(){
     persist();render();
   }catch(e){persist();render();console.warn(e.message)}finally{artworkBusy=false}
 }
-const MTG_NUMBER_PATCH={"Gemstone Caverns":["Time Spiral","274",false],"Roaming Throne":["The Lost Caverns of Ixalan","258",false],"Containment Priest":["Time Spiral Remastered","292",false],"Exquisite Blood":["Avacyn Restored","102",false],"Agatha's Soul Cauldron":["Wilds of Eldraine","242",true],"The First Sliver":["Modern Horizons","200",true],"Lumra, Bellow of the Woods":["Bloomburrow","183",true],"Dictate of Erebos":["Journey into Nyx","65",true],"Sigarda's Aid":["Eldritch Moon","41",true],"Karlach, Fury of Avernus":["Commander Legends: Battle for Baldur's Gate","186",true],"Lurking Predators":["Magic 2010","190",true],"Inventors' Fair":["Kaladesh","247",true],"Ancient Bronze Dragon":["Commander Legends: Battle for Baldur's Gate","214",true],"Ponder":["Magic 2012","73",false],"Wrathful Red Dragon":["Commander Legends: Battle for Baldur's Gate","207",true],"Circle of Dreams Druid":["Adventures in the Forgotten Realms","176",true],"Thoughtseize":["Theros","107",true],"Relentless Dead":["Shadows over Innistrad","131",true]};
+const MTG_NUMBER_PATCH={"Gemstone Caverns":["Time Spiral","274",false],"Roaming Throne":["The Lost Caverns of Ixalan","258",false],"Containment Priest":["Time Spiral Remastered","292",false],"Exquisite Blood":["Avacyn Restored","102",false],"Agatha's Soul Cauldron":["Wilds of Eldraine","242",true],"The First Sliver":["Modern Horizons","200",true],"Lumra, Bellow of the Woods":["Bloomburrow","183",true],"Dictate of Erebos":["Journey into Nyx","65",true],"Sigarda's Aid":["Eldritch Moon","41",true],"Karlach, Fury of Avernus":["Commander Legends: Battle for Baldur's Gate","186",true],"Lurking Predators":["Magic 2010","190",true],"Inventors' Fair":["Kaladesh","247",true],"Ancient Bronze Dragon":["Commander Legends: Battle for Baldur's Gate","214",true],"Ponder":["Magic 2012","73",false],"Wrathful Red Dragon":["Commander Legends: Battle for Baldur's Gate","207",true],"Circle of Dreams Druid":["Adventures in the Forgotten Realms","176",true],"Relentless Dead":["Shadows over Innistrad","131",true]};
 function migrateMtgNumbers(){
   if(state.mtgNumbersMigrated)return;
   for(const c of state.cards){
@@ -239,7 +239,16 @@ function migrateMtgNumbers(){
   }
   state.mtgNumbersMigrated=true;
 }
+function removeMissingThoughtseize(){
+  if(state.thoughtseizeRemoved)return;
+  const removed=state.cards.filter(c=>c.game==="Magic"&&c.name==="Thoughtseize"&&((c.set==="Theros"&&c.number==="107")||(!c.set&&!c.number)));
+  const ids=new Set(removed.map(c=>c.id));
+  state.cards=state.cards.filter(c=>!ids.has(c.id));
+  for(const id of ids)delete state.selected[id];
+  state.thoughtseizeRemoved=true;
+}
 function migrateInventory(){
+  removeMissingThoughtseize();
   migrateMtgNumbers();
   if(!state.exactArtworkMigrated){
     for(const c of state.cards){if(c.game==="Magic"&&SET_CODES[c.set]&&c.number){c.photo="";c.artApproximate=false;delete c.artIdentity;delete c.tcgplayerId;}}
